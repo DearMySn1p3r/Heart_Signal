@@ -107,6 +107,7 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
       <div class="sec"><div class="sh"><h6>일러스트</h6></div>
         <div class="up" id="up"><div class="th" id="th">+</div><div><b id="upT">이미지 올리기</b><small id="upS">클릭 · 드래그 · 붙여넣기</small></div></div>
         <div class="bts"><button class="btn" data-pa="reset">위치 초기화</button><button class="btn" data-pa="flip">좌우 반전</button></div>
+        <label class="switch" style="margin-top:6px">이미지 잠금 · 이미지가 움직이지 않게<input type="checkbox" data-k="imgLock"><i></i></label>
         <p class="note">빈 곳을 드래그하면 이미지가 움직이고, 휠·핀치로 확대돼요. 빈 바탕은 보이지 않게 맞춰져요.</p></div>
       <div class="sec"><div class="sh"><h6>조정</h6></div>
         <div class="row"><label>확대</label><input type="range" min="1" max="6" step="0.01" data-pk="z"><span class="v"></span></div>
@@ -174,7 +175,7 @@ const SW=['#ff7eb6','#ff9a8b','#ffb36b','#ffd86b','#8fe3b9','#7cc7ff','#9aa6ff',
 
 /* ---------- state ---------- */
 const newChar=i=>({name:'CHARACTER '+'AB'[i],no:'NO.0000000'+(i+1),desc:'캐릭터 한 줄 소개',tags:'#태그 #태그',love:i?5:4,card:i?5:4,color:i?'#7cc7ff':'#ff7eb6',dir:i?'r':'l',show:{ring:true,label:true,card:true}});
-const S={font:'Michroma',kfont:'Paperlogy',lock:false,pair:'A × B',quote:'한 마디를 적어 주세요',chars:[newChar(0),newChar(1)],ink:'light',glow:60,motion:true,
+const S={font:'Michroma',kfont:'Paperlogy',lock:false,imgLock:false,pair:'A × B',quote:'한 마디를 적어 주세요',chars:[newChar(0),newChar(1)],ink:'light',glow:60,motion:true,
   deco:{frame:true,link:true,radar:true,wave:true,grid:true,dots:true},out:{png:2,gw:800,fps:15},
   photo:{img:null,src:null,z:1,cx:.5,cy:.5,flip:false,bri:100,dim:20,lift:60},rings:null,sel:null};
 const defRings=()=>[{x:418,y:372,s:1},{x:798,y:372,s:1}];S.rings=defRings();
@@ -205,8 +206,8 @@ function grad(c,x0,x1){const g=c.createLinearGradient(x0,0,x1,0);g.addColorStop(
 /* ---------- photo ---------- */
 function pm(P){const iw=P.img.naturalWidth,ih=P.img.naturalHeight,cov=Math.max(W/iw,H/ih);return{dw:iw*cov*P.z,dh:ih*cov*P.z}}
 function clampP(){const P=S.photo;if(!P.img)return;const m=pm(P),hx=W/2/m.dw,hy=H/2/m.dh;P.cx=clamp(P.cx,hx,1-hx);P.cy=clamp(P.cy,hy,1-hy)}
-function zoomAt(p,f){const P=S.photo;if(!P.img)return;const m=pm(P);let mx=p.x-W/2;if(P.flip)mx=-mx;const my=p.y-H/2,ix=P.cx+mx/m.dw,iy=P.cy+my/m.dh;P.z=clamp(P.z*f,1,6);const m2=pm(P);P.cx=ix-mx/m2.dw;P.cy=iy-my/m2.dh;clampP();syncPhoto()}
-function panP(dx,dy){const P=S.photo;if(!P.img)return;const m=pm(P);P.cx-=(P.flip?-dx:dx)/m.dw;P.cy-=dy/m.dh;clampP()}
+function zoomAt(p,f,force){const P=S.photo;if(!P.img||(S.imgLock&&!force))return;const m=pm(P);let mx=p.x-W/2;if(P.flip)mx=-mx;const my=p.y-H/2,ix=P.cx+mx/m.dw,iy=P.cy+my/m.dh;P.z=clamp(P.z*f,1,6);const m2=pm(P);P.cx=ix-mx/m2.dw;P.cy=iy-my/m2.dh;clampP();syncPhoto()}
+function panP(dx,dy){const P=S.photo;if(!P.img||S.imgLock)return;const m=pm(P);P.cx-=(P.flip?-dx:dx)/m.dw;P.cy-=dy/m.dh;clampP()}
 
 /* ---------- drawing ---------- */
 function drawRing(c,i,t){const ch=S.chars[i],r=S.rings[i],col=ch.color,ink=inkC(),R=112,h=72,ol=S.off['label'+i];let m=ch.dir==='r'?1:-1;{const reach=(R*.7071+117+178)*r.s+ol.x*r.s*m,ex=r.x+m*reach;if(ex<12||ex>W-12)m=-m}
@@ -284,7 +285,7 @@ cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=
   const th=hitText(p);if(th){drag={m:'text',h:th,start:p,last:p};return}
   if(!S.lock){const o=hitObj(p);if(o!=null){S.sel=o;drag={m:'move',id:o,last:p};return}const i=hitRing(p);if(i!=null){S.sel=i;drag={m:'move',id:i,last:p};return}}
   S.sel=null;drag={m:'pan',last:p,start:p,moved:false}});
-cv.addEventListener('pointermove',e=>{const p=toS(e);if(!ptrs.has(e.pointerId)){cv.style.cursor=hitText(p)?'text':S.lock?'grab':hitHandle(p)?'nwse-resize':(hitObj(p)!=null||hitRing(p)!=null)?'move':'grab';return}ptrs.set(e.pointerId,p);if(!drag)return;
+cv.addEventListener('pointermove',e=>{const p=toS(e);if(!ptrs.has(e.pointerId)){const gc=S.imgLock&&S.photo.img?'default':'grab';cv.style.cursor=hitText(p)?'text':S.lock?gc:hitHandle(p)?'nwse-resize':(hitObj(p)!=null||hitRing(p)!=null)?'move':gc;return}ptrs.set(e.pointerId,p);if(!drag)return;
   if(drag.m==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};panP(mid.x-drag.mid.x,mid.y-drag.mid.y);zoomAt(mid,d/drag.d);drag.d=d;drag.mid=mid;return}
   if(drag.m==='text'){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4){const id=drag.h.obj;if(id!=null&&!S.lock){S.sel=id;drag={m:'move',id,last:drag.last}}else drag={m:'pan',last:drag.last,start:drag.start,moved:true}}else{drag.last=p;return}}
   if(drag.m==='pan'){panP(p.x-drag.last.x,p.y-drag.last.y);if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4)drag.moved=true;drag.last=p;return}
@@ -341,17 +342,17 @@ function drawHearts(){$$('.hearts').forEach(h=>{const k=h.dataset.hk,v=getP(k),c
   h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;setP(k,getP(k)===n?n-1:n);drawHearts()}})}
 function bind(root){root.querySelectorAll('[data-k]').forEach(el=>{if(el.dataset.b)return;el.dataset.b=1;const k=el.dataset.k;
   if(el.classList.contains('seg'))el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP(k,isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v);refresh()});
-  else if(el.type==='checkbox')el.addEventListener('change',()=>{setP(k,el.checked);if(k==='lock'){if(el.checked)S.sel=null;refresh()}});
+  else if(el.type==='checkbox')el.addEventListener('change',()=>{setP(k,el.checked);if(k==='lock'){if(el.checked)S.sel=null;refresh()}if(k==='imgLock')syncPhoto();});
   else if(el.type==='range')el.addEventListener('input',()=>{setP(k,+el.value);el.nextElementSibling.textContent=el.value});
   else el.addEventListener('input',()=>setP(k,el.value))})}
 function refresh(){$$('[data-k]').forEach(el=>{const v=getP(el.dataset.k);if(el.classList.contains('seg'))[...el.children].forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(v)));else if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el){el.value=v;if(el.type==='range')el.nextElementSibling.textContent=v}});drawHearts()}
 $('#swap').onclick=()=>{const[a,b]=S.chars;const da=a.dir,db=b.dir;S.chars=[b,a];S.chars[0].dir=da;S.chars[1].dir=db;buildChars();toast('A와 B를 바꿨어요')};
 $('#relayout').onclick=()=>{S.rings=defRings();S.off=defOff();S.sel=null;toast('모든 요소를 기본 위치로 되돌렸어요')};
 $('#up').onclick=pick;
-$$('[data-pa]').forEach(b=>b.onclick=()=>{const P=S.photo;if(b.dataset.pa==='reset')Object.assign(P,{z:1,cx:.5,cy:.5});else P.flip=!P.flip;syncPhoto()});
+$$('[data-pa]').forEach(b=>b.onclick=()=>{const P=S.photo;if(S.imgLock){toast('이미지 잠금을 먼저 풀어 주세요');return}if(b.dataset.pa==='reset')Object.assign(P,{z:1,cx:.5,cy:.5});else P.flip=!P.flip;syncPhoto()});
 $$('[data-pk]').forEach(el=>el.oninput=()=>{const P=S.photo,k=el.dataset.pk;if(k==='z'){if(P.img)zoomAt({x:W/2,y:H/2},+el.value/P.z)}else P[k]=+el.value;syncPhoto()});
 function syncPhoto(){const P=S.photo;$('#th').style.backgroundImage=P.img?`url("${P.src}")`:'';$('#th').textContent=P.img?'':'+';$('#upT').textContent=P.img?'이미지 바꾸기':'이미지 올리기';$('#upS').textContent=P.img?`${P.img.naturalWidth} × ${P.img.naturalHeight}`:'클릭 · 드래그 · 붙여넣기';
-  $$('[data-pk]').forEach(el=>{const k=el.dataset.pk;el.value=P[k];el.disabled=k==='z'&&!P.img;el.nextElementSibling.textContent=k==='z'?P.z.toFixed(2)+'×':P[k]+(k==='dim'||k==='lift'?'%':'')})}
+  $$('[data-pk]').forEach(el=>{const k=el.dataset.pk;el.value=P[k];el.disabled=k==='z'&&(!P.img||S.imgLock);el.nextElementSibling.textContent=k==='z'?P.z.toFixed(2)+'×':P[k]+(k==='dim'||k==='lift'?'%':'')})}
 $('#reset').onclick=()=>{if(!confirm('글과 위치를 처음 상태로 되돌릴까요? (이미지는 유지돼요)'))return;Object.assign(S,{font:'Michroma',kfont:'Paperlogy',lock:false,pair:'A × B',quote:'한 마디를 적어 주세요',chars:[newChar(0),newChar(1)],ink:'light',glow:60,motion:true,deco:{frame:true,link:true,radar:true,wave:true,grid:true,dots:true},sel:null});S.rings=defRings();S.off=defOff();applyFonts();buildFonts();buildChars()};
 
 /* ---------- export ---------- */
