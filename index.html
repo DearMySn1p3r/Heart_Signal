@@ -26,6 +26,7 @@ header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-be
 .acts{display:flex;gap:6px}
 .btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-size:12.5px;cursor:pointer}
 .btn:hover{background:#f7f7f8}.btn:disabled{opacity:.45;cursor:default}
+.ib{width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:#55545c}.ib:hover{background:#f7f7f8}.ib:disabled{opacity:.35;cursor:default}
 .btn.k{background:#26252b;border-color:#26252b;color:#fff}.btn.k:hover{background:#000}
 .btn.full{width:100%;padding:11px;margin-top:6px}
 .stage{background:#f6f6f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;position:relative;min-height:0;overflow:hidden;overflow:clip}
@@ -95,10 +96,10 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
 <body>
 <div class="app">
   <header><div class="brand"><svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="8.5" cy="12" r="6.5" fill="none" stroke="#ff7eb6" stroke-width="1.6"/><circle cx="15.5" cy="12" r="6.5" fill="none" stroke="#7cc7ff" stroke-width="1.6"/></svg><b>HEART SIGNAL MAKER</b></div>
-    <div class="acts"><button class="btn" id="reset">초기화</button><button class="btn" id="hPng">PNG 저장</button><button class="btn k" id="hGif">GIF 저장</button></div></header>
+    <div class="acts"><button class="ib" id="undo" title="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ib" id="redo" title="다시 실행 (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button><button class="btn" id="reset">초기화</button><button class="btn" id="hPng">PNG 저장</button><button class="btn k" id="hGif">GIF 저장</button></div></header>
   <main class="stage" id="stage">
     <div class="wrap" id="wrap"><canvas id="c"></canvas></div>
-    <div class="zoom"><button id="zOut">−</button><span id="zLbl">100%</span><button id="zIn">+</button><button id="zFit" class="on">맞춤</button></div>
+    <div class="zoom"><button id="gTog" title="정렬 가이드 켜기/끄기 (G)">가이드</button><span style="width:1px;background:#ececef;min-width:1px;padding:0;margin:4px 2px"></span><button id="zOut">−</button><span id="zLbl">100%</span><button id="zIn">+</button><button id="zFit" class="on">맞춤</button></div>
     <div class="drop">여기에 일러스트를 놓으세요</div></main>
   <aside>
     <nav class="tabs"><button class="tab on" data-t="image">IMAGE</button><button class="tab" data-t="text">TEXT</button><button class="tab" data-t="style">STYLE</button><button class="tab" data-t="export">EXPORT</button></nav>
@@ -115,8 +116,9 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
         <div class="row"><label>어둡게</label><input type="range" min="0" max="70" step="1" data-pk="dim"><span class="v"></span></div>
         <div class="row"><label>얼굴 선명</label><input type="range" min="0" max="100" step="1" data-pk="lift"><span class="v"></span></div>
         <p class="note">HUD 선이 잘 안 보이면 ‘어둡게’를 올려 주세요. ‘얼굴 선명’은 링 안쪽만 어둡게를 걷어내서 원본 색이 보이게 해요.</p></div>
-      <div class="sec"><div class="sh"><h6>얼굴 링</h6></div><p class="note" style="margin-top:0">화면의 글자를 클릭하면 그 자리에서 바로 고칠 수 있어요.<br>링·라벨·카드·페어명 등 모든 요소를 드래그로 옮길 수 있어요. 링은 오른쪽 아래 핸들로 크기를 맞춰요.</p>
+      <div class="sec"><div class="sh"><h6>얼굴 링</h6></div><p class="note" style="margin-top:0">화면의 글자를 클릭하면 그 자리에서 바로 고칠 수 있어요.<br>링·라벨·카드·페어명 등 모든 요소를 드래그로 옮길 수 있어요. 링은 오른쪽 아래 핸들로 크기를 맞춰요.<br>정렬 가이드가 켜져 있으면 가운데·여백·다른 요소 선에 자석처럼 붙어요. Alt를 누른 채 옮기면 잠깐 꺼져요. G 키로 켜고 끌 수 있어요.</p>
         <label class="switch">HUD 잠금 · 이미지만 움직이기<input type="checkbox" data-k="lock"><i></i></label>
+        <label class="switch">정렬 가이드 · 자석처럼 맞춰 붙기<input type="checkbox" data-k="guide"><i></i></label>
         <div class="bts"><button class="btn" id="relayout">모두 기본 위치로</button></div></div>
     </section>
 
@@ -175,7 +177,7 @@ const SW=['#ff7eb6','#ff9a8b','#ffb36b','#ffd86b','#8fe3b9','#7cc7ff','#9aa6ff',
 
 /* ---------- state ---------- */
 const newChar=i=>({name:'CHARACTER '+'AB'[i],no:'NO.0000000'+(i+1),desc:'캐릭터 한 줄 소개',tags:'#태그 #태그',love:i?5:4,card:i?5:4,color:i?'#7cc7ff':'#ff7eb6',dir:i?'r':'l',show:{ring:true,label:true,card:true}});
-const S={font:'Michroma',kfont:'Paperlogy',lock:false,imgLock:false,pair:'A × B',quote:'한 마디를 적어 주세요',chars:[newChar(0),newChar(1)],ink:'light',glow:60,motion:true,
+const S={font:'Michroma',kfont:'Paperlogy',lock:false,imgLock:false,guide:true,pair:'A × B',quote:'한 마디를 적어 주세요',chars:[newChar(0),newChar(1)],ink:'light',glow:60,motion:true,
   deco:{frame:true,link:true,radar:true,wave:true,grid:true,dots:true},out:{png:2,gw:800,fps:15},
   photo:{img:null,src:null,z:1,cx:.5,cy:.5,flip:false,bri:100,dim:20,lift:60},rings:null,sel:null};
 const defRings=()=>[{x:418,y:372,s:1},{x:798,y:372,s:1}];S.rings=defRings();
@@ -257,6 +259,7 @@ function render(c,t,scale,ui){RS=scale;HITS=ui?[]:null;OBJS=ui?[]:null;if(ui){LA
   {const qx=CX+O.quote.x,qy=H-M-52+O.quote.y;CUROBJ='quote';
     if(!S.quote&&HITS){T(c,'',qx,qy,{size:12.5,f:KR,al:'center',k:'quote'});reg('quote',qx-60,qy-14,120,28)}
     if(S.quote){const qw=T(c,S.quote,qx,qy,{size:12.5,f:KR,al:'center',a:.88,k:'quote'});reg('quote',qx-qw/2-70,qy-14,qw+140,28);const g=grad(c,qx-qw/2-64,qx+qw/2+64);c.globalAlpha=.7;L(c,[[qx-qw/2-64,qy],[qx-qw/2-16,qy]],g);L(c,[[qx+qw/2+16,qy],[qx+qw/2+64,qy]],g);c.globalAlpha=1}CUROBJ=null}
+  if(ui&&drag&&drag.m==='move'&&drag.guides&&drag.guides.length){const u=W/(parseFloat(cv.style.width)||W);c.save();c.strokeStyle='#ff4fa3';c.lineWidth=1*u;c.setLineDash([4*u,3*u]);for(const g of drag.guides){c.beginPath();if(g.x!=null){c.moveTo(g.x,0);c.lineTo(g.x,H)}else{c.moveTo(0,g.y);c.lineTo(W,g.y)}c.stroke()}c.restore()}
   if(ui&&S.sel!=null){const b=selBox(S.sel);if(b){const u=W/(parseFloat(cv.style.width)||W);c.save();c.strokeStyle='#3b82f6';c.lineWidth=1.3*u;c.setLineDash([5*u,4*u]);c.strokeRect(b.x-3*u,b.y-3*u,b.w+6*u,b.h+6*u);c.setLineDash([]);
     if(typeof S.sel==='number'){c.fillStyle='#fff';c.lineWidth=1.5*u;c.beginPath();c.rect(b.x+b.w-6*u,b.y+b.h-6*u,12*u,12*u);c.fill();c.stroke()}c.restore()}}}
 const ringBox=i=>{const r=S.rings[i],R=128*r.s;return{x:r.x-R,y:r.y-R,w:R*2,h:R*2}};
@@ -277,19 +280,29 @@ const toS=e=>{const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.w
 const uu=()=>W/(parseFloat(cv.style.width)||W);
 function hitRing(p){for(const i of[1,0]){const r=S.rings[i],ch=S.chars[i];if(!ch.show.ring)continue;if(Math.hypot(p.x-r.x,p.y-r.y)<=128*r.s)return i}return null}
 function hitObj(p){for(let j=LASTOBJS.length-1;j>=0;j--){const o=LASTOBJS[j];if(p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y&&p.y<=o.y+o.h)return o.id}return null}
+function startMove(id,p){const b=selBox(id);return{m:'move',id,start:p,box:b?{...b}:null,ap:{x:0,y:0},guides:[]}}
+function snapTargets(id){const xs=[M,CX,W-M],ys=[M,H/2,H-M];for(const o of LASTOBJS){if(o.id===id)continue;xs.push(o.x,o.x+o.w/2,o.x+o.w);ys.push(o.y,o.y+o.h/2,o.y+o.h)}
+  for(const i of[0,1]){if(i===id||!S.chars[i].show.ring)continue;const r=S.rings[i];xs.push(r.x);ys.push(r.y)}return{xs,ys}}
+function snapMove(d,p,noSnap){let tx=p.x-d.start.x,ty=p.y-d.start.y;d.guides=[];
+  if(S.guide&&!noSnap&&d.box){const b=d.box,th=7*uu(),T=snapTargets(d.id),isRing=typeof d.id==='number';
+    const px=isRing?[b.x+b.w/2]:[b.x,b.x+b.w/2,b.x+b.w],py=isRing?[b.y+b.h/2]:[b.y,b.y+b.h/2,b.y+b.h];
+    let bx=null,by=null;for(const v of px)for(const t of T.xs){const df=t-(v+tx);if(Math.abs(df)<th&&(bx==null||Math.abs(df)<Math.abs(bx.df)))bx={df,t}}
+    for(const v of py)for(const t of T.ys){const df=t-(v+ty);if(Math.abs(df)<th&&(by==null||Math.abs(df)<Math.abs(by.df)))by={df,t}}
+    if(bx){tx+=bx.df;d.guides.push({x:bx.t})}if(by){ty+=by.df;d.guides.push({y:by.t})}}
+  moveObj(d.id,tx-d.ap.x,ty-d.ap.y);d.ap={x:tx,y:ty}}
 function hitHandle(p){if(typeof S.sel!=='number')return false;const b=ringBox(S.sel),u=uu();return Math.hypot(p.x-(b.x+b.w+3*u),p.y-(b.y+b.h+3*u))<14*u}
 function moveObj(id,dx,dy){if(typeof id==='number'){const r=S.rings[id];r.x+=dx;r.y+=dy;return}const o=S.off[id];if(id.startsWith('label')){const r=S.rings[+id[5]],ch=S.chars[+id[5]];o.x+=dx/r.s*(1);o.y+=dy/r.s}else{o.x+=dx;o.y+=dy}}
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=toS(e);ptrs.set(e.pointerId,p);
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];drag={m:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),mid:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};return}if(ptrs.size>2)return;
   if(!S.lock&&hitHandle(p)){const r=S.rings[S.sel];drag={m:'scale',i:S.sel,s0:r.s,d0:Math.max(1,Math.hypot(p.x-r.x,p.y-r.y))};return}
   const th=hitText(p);if(th){drag={m:'text',h:th,start:p,last:p};return}
-  if(!S.lock){const o=hitObj(p);if(o!=null){S.sel=o;drag={m:'move',id:o,last:p};return}const i=hitRing(p);if(i!=null){S.sel=i;drag={m:'move',id:i,last:p};return}}
+  if(!S.lock){const o=hitObj(p);if(o!=null){S.sel=o;drag=startMove(o,p);return}const i=hitRing(p);if(i!=null){S.sel=i;drag=startMove(i,p);return}}
   S.sel=null;drag={m:'pan',last:p,start:p,moved:false}});
 cv.addEventListener('pointermove',e=>{const p=toS(e);if(!ptrs.has(e.pointerId)){const gc=S.imgLock&&S.photo.img?'default':'grab';cv.style.cursor=hitText(p)?'text':S.lock?gc:hitHandle(p)?'nwse-resize':(hitObj(p)!=null||hitRing(p)!=null)?'move':gc;return}ptrs.set(e.pointerId,p);if(!drag)return;
   if(drag.m==='pinch'){if(ptrs.size<2)return;const[a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};panP(mid.x-drag.mid.x,mid.y-drag.mid.y);zoomAt(mid,d/drag.d);drag.d=d;drag.mid=mid;return}
-  if(drag.m==='text'){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4){const id=drag.h.obj;if(id!=null&&!S.lock){S.sel=id;drag={m:'move',id,last:drag.last}}else drag={m:'pan',last:drag.last,start:drag.start,moved:true}}else{drag.last=p;return}}
+  if(drag.m==='text'){if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4){const id=drag.h.obj;if(id!=null&&!S.lock){S.sel=id;drag=startMove(id,drag.start);}else drag={m:'pan',last:drag.last,start:drag.start,moved:true}}else{drag.last=p;return}}
   if(drag.m==='pan'){panP(p.x-drag.last.x,p.y-drag.last.y);if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4)drag.moved=true;drag.last=p;return}
-  if(drag.m==='move'){moveObj(drag.id,p.x-drag.last.x,p.y-drag.last.y);drag.last=p}else{const r=S.rings[drag.i];r.s=clamp(drag.s0*Math.hypot(p.x-r.x,p.y-r.y)/drag.d0,.35,2.5)}});
+  if(drag.m==='move'){snapMove(drag,p,e.altKey)}else{const r=S.rings[drag.i];r.s=clamp(drag.s0*Math.hypot(p.x-r.x,p.y-r.y)/drag.d0,.35,2.5)}});
 function up(e){ptrs.delete(e.pointerId);if(drag&&drag.m==='text'){openEditor(drag.h);drag=null;return}if(drag&&drag.m==='pan'&&!drag.moved&&!S.photo.img&&!ptrs.size)pick();if(drag&&drag.m==='pinch'){drag=ptrs.size?{m:'idle'}:null;return}if(!ptrs.size)drag=null}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(toS(e),Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)))},{passive:false});
@@ -342,7 +355,7 @@ function drawHearts(){$$('.hearts').forEach(h=>{const k=h.dataset.hk,v=getP(k),c
   h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;setP(k,getP(k)===n?n-1:n);drawHearts()}})}
 function bind(root){root.querySelectorAll('[data-k]').forEach(el=>{if(el.dataset.b)return;el.dataset.b=1;const k=el.dataset.k;
   if(el.classList.contains('seg'))el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setP(k,isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v);refresh()});
-  else if(el.type==='checkbox')el.addEventListener('change',()=>{setP(k,el.checked);if(k==='lock'){if(el.checked)S.sel=null;refresh()}if(k==='imgLock')syncPhoto();});
+  else if(el.type==='checkbox')el.addEventListener('change',()=>{setP(k,el.checked);if(k==='lock'){if(el.checked)S.sel=null;refresh()}if(k==='imgLock')syncPhoto();if(k==='guide')syncGuide();});
   else if(el.type==='range')el.addEventListener('input',()=>{setP(k,+el.value);el.nextElementSibling.textContent=el.value});
   else el.addEventListener('input',()=>setP(k,el.value))})}
 function refresh(){$$('[data-k]').forEach(el=>{const v=getP(el.dataset.k);if(el.classList.contains('seg'))[...el.children].forEach(b=>b.classList.toggle('on',String(b.dataset.v)===String(v)));else if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el){el.value=v;if(el.type==='range')el.nextElementSibling.textContent=v}});drawHearts()}
@@ -396,7 +409,8 @@ async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{con
 const snap=()=>{const{photo,sel,...rest}=S;const{img,src,...pp}=photo;return JSON.stringify({...rest,photo:pp})};
 let lastSave='';setInterval(()=>{try{const j=snap();if(j!==lastSave){localStorage.setItem(KEY,j);lastSave=j}}catch(_){}},700);
 addEventListener('beforeunload',()=>{try{localStorage.setItem(KEY,snap())}catch(_){}});
-function restoreSaved(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){o=null}if(!o)return false;
+function restoreSaved(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){o=null}if(!o)return false;return applyState(o)}
+function applyState(o){
   const merge=(t,src)=>{for(const k in src){if(src[k]&&typeof src[k]==='object'&&!Array.isArray(src[k])&&t[k]&&typeof t[k]==='object'&&!Array.isArray(t[k]))merge(t[k],src[k]);else if(k in t)t[k]=src[k]}};
   const{photo,chars,rings,off,...rest}=o;merge(S,rest);if(photo)merge(S.photo,photo);
   if(Array.isArray(chars))chars.slice(0,2).forEach((c,i)=>{const base=newChar(i);merge(base,c);S.chars[i]=base});
@@ -404,9 +418,21 @@ function restoreSaved(){let o;try{o=JSON.parse(localStorage.getItem(KEY)||'null'
   if(off){const d=defOff();for(const k in d)if(off[k])d[k]={x:+off[k].x||0,y:+off[k].y||0};S.off=d}
   return true}
 restoreSaved();applyFonts();buildFonts();loadFonts();
+/* ---------- undo / redo ---------- */
+const HIST={st:[],i:-1};
+function histTick(){if(drag||edKey)return;const j=snap();if(HIST.st[HIST.i]===j)return;HIST.st=HIST.st.slice(0,HIST.i+1);HIST.st.push(j);if(HIST.st.length>150)HIST.st.shift();HIST.i=HIST.st.length-1;updHist()}
+function goHist(d){histTick();const n=HIST.i+d;if(n<0||n>=HIST.st.length){toast(d<0?'더 되돌릴 게 없어요':'다시 실행할 게 없어요');return}HIST.i=n;const sel=S.sel;applyState(JSON.parse(HIST.st[n]));S.sel=null;
+  applyFonts();buildFonts();loadFonts();buildChars();refresh();syncPhoto();updHist();syncGuide();toast(d<0?'되돌렸어요':'다시 실행했어요')}
+function updHist(){const u=$('#undo'),r=$('#redo');if(u)u.disabled=HIST.i<=0;if(r)r.disabled=HIST.i>=HIST.st.length-1}
+setInterval(histTick,300);
+addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text')))return;
+  e.preventDefault();if(k==='y'||(k==='z'&&e.shiftKey))goHist(1);else goHist(-1)});
 idbGet('photo').then(b=>{if(b)load(b,true)}).catch(()=>{});
 /* ---------- init ---------- */
-buildChars();bind(document);refresh();syncPhoto();new ResizeObserver(()=>{fit();if(edKey)ed.blur()}).observe(wrap);
+function syncGuide(){$('#gTog').classList.toggle('on',S.guide)}$('#gTog').onclick=()=>{S.guide=!S.guide;syncGuide();refresh();toast(S.guide?'정렬 가이드 켜짐':'정렬 가이드 꺼짐')};
+addEventListener('keydown',e=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type==='text')))return;if(e.key.toLowerCase()==='g'&&!e.ctrlKey&&!e.metaKey){S.guide=!S.guide;syncGuide();refresh();toast(S.guide?'정렬 가이드 켜짐':'정렬 가이드 꺼짐')}});
+$('#undo').onclick=()=>goHist(-1);$('#redo').onclick=()=>goHist(1);
+buildChars();bind(document);refresh();syncPhoto();updHist();syncGuide();new ResizeObserver(()=>{fit();if(edKey)ed.blur()}).observe(wrap);
 })();
 </script>
 </body>
