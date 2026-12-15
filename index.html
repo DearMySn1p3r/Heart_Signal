@@ -112,8 +112,8 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
         <div class="row"><label>확대</label><input type="range" min="1" max="6" step="0.01" data-pk="z"><span class="v"></span></div>
         <div class="row"><label>밝기</label><input type="range" min="60" max="140" step="1" data-pk="bri"><span class="v"></span></div>
         <div class="row"><label>어둡게</label><input type="range" min="0" max="70" step="1" data-pk="dim"><span class="v"></span></div>
-        <div class="row"><label>얼굴 밝게</label><input type="range" min="0" max="100" step="1" data-pk="lift"><span class="v"></span></div>
-        <p class="note">HUD 선이 잘 안 보이면 ‘어둡게’를 올려 주세요. ‘얼굴 밝게’는 링 안쪽 얼굴만 은은하게 밝혀 줘요.</p></div>
+        <div class="row"><label>얼굴 선명</label><input type="range" min="0" max="100" step="1" data-pk="lift"><span class="v"></span></div>
+        <p class="note">HUD 선이 잘 안 보이면 ‘어둡게’를 올려 주세요. ‘얼굴 선명’은 링 안쪽만 어둡게를 걷어내서 원본 색이 보이게 해요.</p></div>
       <div class="sec"><div class="sh"><h6>얼굴 링</h6></div><p class="note" style="margin-top:0">화면의 글자를 클릭하면 그 자리에서 바로 고칠 수 있어요.<br>링·라벨·카드·페어명 등 모든 요소를 드래그로 옮길 수 있어요. 링은 오른쪽 아래 핸들로 크기를 맞춰요.</p>
         <label class="switch">HUD 잠금 · 이미지만 움직이기<input type="checkbox" data-k="lock"><i></i></label>
         <div class="bts"><button class="btn" id="relayout">모두 기본 위치로</button></div></div>
@@ -132,8 +132,7 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
         <div style="font-size:12px;color:#6c6b73;margin-bottom:6px">영문 · 숫자</div><div class="fonts" id="fEn"></div>
         <div style="font-size:12px;color:#6c6b73;margin:12px 0 6px">한글</div><div class="fonts" id="fKr"></div></div>
       <div class="sec"><div class="sh"><h6>선 · 글자</h6></div>
-        <div class="row"><label>색</label><div class="seg" data-k="ink"><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div>
-        <div class="row"><label>글로우</label><input type="range" min="0" max="100" step="1" data-k="glow"><span class="v"></span></div></div>
+        <div class="row"><label>색</label><div class="seg" data-k="ink"><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div></div></div>
       <div class="sec"><div class="sh"><h6>장식</h6></div>
         <label class="switch">모서리 프레임<input type="checkbox" data-k="deco.frame"><i></i></label>
         <label class="switch">LINK 표시<input type="checkbox" data-k="deco.link"><i></i></label>
@@ -212,13 +211,13 @@ function panP(dx,dy){const P=S.photo;if(!P.img)return;const m=pm(P);P.cx-=(P.fli
 /* ---------- drawing ---------- */
 function drawRing(c,i,t){const ch=S.chars[i],r=S.rings[i],col=ch.color,ink=inkC(),R=112,h=72,ol=S.off['label'+i];let m=ch.dir==='r'?1:-1;{const reach=(R*.7071+117+178)*r.s+ol.x*r.s*m,ex=r.x+m*reach;if(ex<12||ex>W-12)m=-m}
   c.save();c.translate(r.x,r.y);c.scale(r.s,r.s);
-  if(ch.show.ring){CUROBJ=i;if(S.glow>0){const pl=MOV()?.9+.1*Math.sin(TAU*ph(t)):1,g=c.createRadialGradient(0,0,0,0,0,80),a=.5*S.glow/100*pl;g.addColorStop(0,K(col,a));g.addColorStop(.6,K(col,a*.3));g.addColorStop(1,K(col,0));c.fillStyle=g;c.beginPath();c.arc(0,0,80,0,TAU);c.fill()}
+  if(ch.show.ring){CUROBJ=i;
     for(const sx of[-1,1])for(const sy of[-1,1])L(c,[[sx*h,sy*(h-15)],[sx*h,sy*h],[sx*(h-15),sy*h]],ink,1.2);
-    c.strokeStyle=K(ink,.32);c.lineWidth=1;c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();c.setLineDash([1,4]);c.beginPath();c.arc(0,0,R-18,0,TAU);c.stroke();c.setLineDash([]);
+    c.strokeStyle=K(ink,.32);c.lineWidth=1;c.beginPath();c.arc(0,0,R,0,TAU);c.stroke();
     for(let k=0;k<72;k++){const a=k/72*TAU,l=k%6?3:7;L(c,[[Math.cos(a)*(R+5),Math.sin(a)*(R+5)],[Math.cos(a)*(R+5+l),Math.sin(a)*(R+5+l)]],K(ink,k%6?.3:.72))}
     const rot=MOV()?ph(t)*TAU/3*(i?-1:1):0;c.strokeStyle=col;c.lineWidth=2;for(const s of[-.6,1.5,3.6]){c.beginPath();c.arc(0,0,R-6,s+rot,s+rot+.55);c.stroke()}
     c.fillStyle=ink;c.beginPath();c.moveTo(0,-R-18);c.lineTo(-4,-R-25);c.lineTo(4,-R-25);c.fill();
-    c.fillStyle=col;c.beginPath();c.arc(0,0,2,0,TAU);c.fill();for(const[a,b,cc,d]of[[-10,0,-5,0],[5,0,10,0],[0,-10,0,-5],[0,5,0,10]])L(c,[[a,b],[cc,d]],K(ink,.75))}
+}
   if(ch.show.label){CUROBJ='label'+i;const sx=m*R*.7071,sy=-R*.7071,d=117,ex=sx+m*d+ol.x,ey=sy-d+ol.y,tx=ex+m*10,al=m>0?'left':'right';
     const ex2=m>0?Math.min(sx+Math.max(0,sy-ey),ex):Math.max(sx-Math.max(0,sy-ey),ex);L(c,[[sx,sy],[ex2,ey],[ex+m*168,ey]],K(ink,.85));c.fillStyle=ink;c.beginPath();c.arc(sx,sy,2.5,0,TAU);c.fill();
     hRow(c,m>0?tx+6:tx-6,ey-16,5,ch.love,12,col,al);T(c,ch.name,tx,ey+14,{size:10.5,w:600,sp:1,al,k:`chars.${i}.name`});T(c,ch.no,tx,ey+29,{size:9.5,f:MF,col,al,sp:.3,k:`chars.${i}.no`});
@@ -233,10 +232,10 @@ function drawRadar(c,x,y,col,t){const ink=inkC();c.strokeStyle=K(ink,.38);c.line
 function reg(id,x,y,w,h){if(OBJS)OBJS.push({id,x,y,w,h})}
 function drawPhoto(c){const P=S.photo,m=pm(P);c.save();if(P.flip){c.translate(W,0);c.scale(-1,1)}c.imageSmoothingQuality='high';c.drawImage(P.img,W/2-P.cx*m.dw,H/2-P.cy*m.dh,m.dw,m.dh);c.restore()}
 const LIFT=document.createElement('canvas'),LX=LIFT.getContext('2d');
-function liftFace(c,i,scale){const P=S.photo,r=S.rings[i],a=P.lift/100;if(a<=0||!S.chars[i].show.ring)return;const rad=96*r.s,n=Math.max(2,Math.ceil(rad*2*scale));
+function liftFace(c,i,scale){const P=S.photo,r=S.rings[i],a=P.lift/100;if(a<=0||!S.chars[i].show.ring)return;const rad=104*r.s,n=Math.max(2,Math.ceil(rad*2*scale));
   if(LIFT.width<n||LIFT.height<n){LIFT.width=n;LIFT.height=n}LX.setTransform(1,0,0,1,0,0);LX.globalCompositeOperation='source-over';LX.clearRect(0,0,LIFT.width,LIFT.height);
-  LX.setTransform(scale,0,0,scale,-(r.x-rad)*scale,-(r.y-rad)*scale);if('filter' in LX)LX.filter=`brightness(${Math.round(P.bri*1.08)}%) saturate(104%)`;drawPhoto(LX);LX.filter='none';
-  LX.globalCompositeOperation='destination-in';const g=LX.createRadialGradient(r.x,r.y,0,r.x,r.y,rad);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.5,`rgba(0,0,0,${a*.9})`);g.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=g;LX.fillRect(r.x-rad,r.y-rad,rad*2,rad*2);
+  LX.setTransform(scale,0,0,scale,-(r.x-rad)*scale,-(r.y-rad)*scale);if('filter' in LX&&P.bri!==100)LX.filter=`brightness(${P.bri}%)`;drawPhoto(LX);LX.filter='none';
+  LX.globalCompositeOperation='destination-in';const g=LX.createRadialGradient(r.x,r.y,0,r.x,r.y,rad);g.addColorStop(0,`rgba(0,0,0,${a})`);g.addColorStop(.62,`rgba(0,0,0,${a})`);g.addColorStop(1,'rgba(0,0,0,0)');LX.fillStyle=g;LX.fillRect(r.x-rad,r.y-rad,rad*2,rad*2);
   c.drawImage(LIFT,0,0,n,n,r.x-rad,r.y-rad,n/scale,n/scale)}
 function render(c,t,scale,ui){RS=scale;HITS=ui?[]:null;OBJS=ui?[]:null;if(ui){LASTHITS=HITS;LASTOBJS=OBJS}c.setTransform(scale,0,0,scale,0,0);c.clearRect(0,0,W,H);const P=S.photo,ink=inkC(),O=S.off;
   if(P.img){clampP();c.save();if('filter' in c&&P.bri!==100)c.filter=`brightness(${P.bri}%)`;drawPhoto(c);c.restore();
