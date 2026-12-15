@@ -28,7 +28,7 @@ header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-be
 .btn:hover{background:#f7f7f8}.btn:disabled{opacity:.45;cursor:default}
 .btn.k{background:#26252b;border-color:#26252b;color:#fff}.btn.k:hover{background:#000}
 .btn.full{width:100%;padding:11px;margin-top:6px}
-.stage{background:#f6f6f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;position:relative;min-height:0;overflow:hidden}
+.stage{background:#f6f6f7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;position:relative;min-height:0;overflow:hidden;overflow:clip}
 .meta{position:absolute;left:20px;top:16px;font-size:11.5px;color:var(--sub)}
 .wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:auto}
 #c{flex:none;display:block;box-shadow:0 8px 30px rgba(30,20,40,.1);touch-action:none;cursor:grab}
@@ -96,7 +96,7 @@ input[type=text]:focus{border-color:#cfcfd6;background:#fff}
 <div class="app">
   <header><div class="brand"><svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="8.5" cy="12" r="6.5" fill="none" stroke="#ff7eb6" stroke-width="1.6"/><circle cx="15.5" cy="12" r="6.5" fill="none" stroke="#7cc7ff" stroke-width="1.6"/></svg><b>HEART SIGNAL MAKER</b></div>
     <div class="acts"><button class="btn" id="reset">초기화</button><button class="btn" id="hPng">PNG 저장</button><button class="btn k" id="hGif">GIF 저장</button></div></header>
-  <main class="stage" id="stage"><span class="meta">1216 × 832 · 가로</span>
+  <main class="stage" id="stage">
     <div class="wrap" id="wrap"><canvas id="c"></canvas></div>
     <div class="zoom"><button id="zOut">−</button><span id="zLbl">100%</span><button id="zIn">+</button><button id="zFit" class="on">맞춤</button></div>
     <div class="drop">여기에 일러스트를 놓으세요</div></main>
@@ -282,10 +282,13 @@ function hitText(p){for(let j=LASTHITS.length-1;j>=0;j--){const h=LASTHITS[j];if
 /* inline editor */
 const ed=document.createElement('input');ed.type='text';ed.className='ined';document.getElementById('stage').appendChild(ed);
 function openEditor(h){const cr=cv.getBoundingClientRect(),sr=$('#stage').getBoundingClientRect(),k=cr.width/W;edKey=h.k;ed.value=getP(h.k);
-  const fs=h.fs*k,lh=fs*1.7,w=Math.max(260,cr.width*.6),ax=cr.left-sr.left+h.ax*k,ay=cr.top-sr.top+h.ay*k;
+  const fs=h.fs*k,lh=fs*1.7,w=Math.min(sr.width-8,Math.max(200,cr.width*.5)),ax=cr.left-sr.left+h.ax*k,ay=cr.top-sr.top+h.ay*k;
   Object.assign(ed.style,{display:'block',font:`${h.wt} ${fs}px ${h.fam}`,letterSpacing:(h.sp*k)+'px',textAlign:h.al,width:w+'px',height:lh+'px',lineHeight:lh+'px',top:(ay-lh/2)+'px',
     left:(h.al==='center'?ax-w/2+(h.sp*k)/2:h.al==='right'?ax-w+(h.sp*k):ax)+'px',caretColor:'transparent'});
-  ed.focus();const n=ed.value.length;ed.setSelectionRange(n,n)}
+  {const l=parseFloat(ed.style.left);ed.style.left=clamp(l,4,sr.width-w-4)+'px'}
+  const st=$('#stage'),sx=st.scrollLeft,sy=st.scrollTop,wx=wrap.scrollLeft,wy=wrap.scrollTop,px=scrollX,py=scrollY;
+  try{ed.focus({preventScroll:true})}catch(_){ed.focus()}st.scrollLeft=sx;st.scrollTop=sy;wrap.scrollLeft=wx;wrap.scrollTop=wy;if(scrollX!==px||scrollY!==py)scrollTo(px,py);
+  const n=ed.value.length;ed.setSelectionRange(n,n)}
 function closeEditor(){if(!edKey)return;edKey=null;ed.style.display='none';refresh()}
 ed.addEventListener('input',()=>{if(edKey)setP(edKey,ed.value)});
 ed.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();ed.blur()}});
